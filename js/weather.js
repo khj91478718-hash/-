@@ -1,5 +1,4 @@
 // 날씨: Open-Meteo (무료, API 키 없음) — 14일 예보 + 시간별 예보
-// 지역 찾기: Open-Meteo 지명 검색(geocoding)
 import { settings } from './db.js';
 import { findSido } from './regions.js';
 
@@ -55,23 +54,24 @@ export async function getForecast(loc, force = false) {
   }
 }
 
-// 도/시군/읍면/리 → 좌표 찾기. 작은 단위부터 찾아보고, 못 찾으면 큰 단위로.
+// 도/시군/읍면동 → 좌표 찾기
+// geo-kr.json: 통계청 행정구역 경계(2013, southkorea-maps)로 계산한 시·군·구와 읍·면·동의 중심 좌표예요.
+// { "충청남도": { "홍성군": [위도, 경도, { "홍북면": [위도, 경도], ... }] } }
+let geoData;
+export async function loadGeo() {
+  geoData ??= fetch('js/geo-kr.json').then((r) => r.json());
+  return geoData;
+}
 export async function geocode(region) {
   const sido = findSido(region.sido);
-  const tries = [region.ri, region.eupmyeon, region.sigungu, region.sigungu?.replace(/[시군구]$/, '')].filter((x) => x && x.length > 1);
-  for (const name of tries) {
-    try {
-      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=20&language=ko&countryCode=KR`;
-      const j = await (await fetch(url)).json();
-      const list = j.results || [];
-      // 같은 도·시군에 있는 결과를 골라요
-      const sgg = region.sigungu?.replace(/[시군구]$/, '');
-      const ok = list.find((r) => (!sido || `${r.admin1 || ''}`.includes(sido.short) || `${r.admin1 || ''}`.includes(sido.name.slice(0, 2)))
-        && (!sgg || name === region.sigungu || `${r.admin2 || ''}${r.admin3 || ''}`.includes(sgg)))
-        || list.find((r) => !sido || `${r.admin1 || ''}`.includes(sido.short));
-      if (ok) return { lat: +ok.latitude.toFixed(3), lon: +ok.longitude.toFixed(3), found: name };
-    } catch { /* 인터넷 문제면 다음 방법으로 */ }
-  }
+  try {
+    const g = (await loadGeo())[sido?.name]?.[region.sigungu];
+    if (g) {
+      const e = region.eupmyeon && g[2][region.eupmyeon];
+      if (e) return { lat: e[0], lon: e[1], found: `${region.sigungu} ${region.eupmyeon}` };
+      return { lat: g[0], lon: g[1], found: region.sigungu };
+    }
+  } catch { /* 파일을 못 읽으면 도 좌표 */ }
   if (sido) return { lat: sido.lat, lon: sido.lon, found: sido.short + '(도청 근처)' };
   throw new Error('not found');
 }

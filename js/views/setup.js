@@ -1,7 +1,7 @@
 // 처음 시작하기 · 설정 · 내 농지(필지) 등록 · 지역 고르기
 import { CROPS } from '../data.js';
 import { SIDO, findSido, regionLabel } from '../regions.js';
-import { geocode, locate } from '../weather.js';
+import { geocode, locate, loadGeo } from '../weather.js';
 import { FIELD_ICON, ICON } from '../art.js';
 import { db, uid, settings } from '../db.js';
 import { $, $$, esc, on, toast, openSheet, closeSheet, sure, app } from '../ui.js';
@@ -134,6 +134,7 @@ function bindFieldForm(root, f) {
 export function mountRegion(box, f) {
   f.region ??= {};
   const r = f.region;
+  let emds = [];
   const draw = () => {
     const sido = findSido(r.sido);
     box.innerHTML = `
@@ -143,26 +144,31 @@ export function mountRegion(box, f) {
     ${sido ? `<div class="field"><span>시·군·구</span>${r.sigungu
       ? `<div class="picked"><b>${r.sigungu}</b><button type="button" class="link" data-reset="sigungu">바꾸기</button></div>`
       : `<div class="chips">${sido.sgg.map((n) => `<button type="button" class="chip" data-sgg="${n}">${n}</button>`).join('')}</div>`}</div>` : ''}
-    ${r.sigungu ? `
-      <label class="field"><span>읍·면·동</span><div class="with-mic"><input id="rg-emd" placeholder="예) 홍북읍" value="${esc(r.eupmyeon || '')}"><button type="button" class="mic" data-mic="rg-emd" aria-label="말로 입력">${ICON.mic}</button></div></label>
-      <label class="field"><span>리 (선택)</span><div class="with-mic"><input id="rg-ri" placeholder="예) 신경리" value="${esc(r.ri || '')}"><button type="button" class="mic" data-mic="rg-ri" aria-label="말로 입력">${ICON.mic}</button></div></label>
-      <button type="button" class="btn full" data-find="1">🔎 이 주소로 위치 찾기</button>` : ''}
+    ${r.sigungu ? `<div class="field"><span>읍·면·동</span>${r.eupmyeon
+      ? `<div class="picked"><b>${esc(r.eupmyeon)}</b><button type="button" class="link" data-reset="emd">바꾸기</button></div>`
+      : `<div class="chips">${emds.map((n) => `<button type="button" class="chip" data-emd="${esc(n)}">${esc(n)}</button>`).join('') || '<span class="muted">목록을 불러오는 중…</span>'}</div>
+        <p class="small">2013년 행정구역 기준이라 이름이 예전 것(예: 홍북면→지금 홍북읍)일 수 있어요.</p>`}</div>` : ''}
+    ${r.eupmyeon ? `<label class="field"><span>리 (선택)</span><div class="with-mic"><input id="rg-ri" placeholder="예) 신경리" value="${esc(r.ri || '')}"><button type="button" class="mic" data-mic="rg-ri" aria-label="말로 입력">${ICON.mic}</button></div></label>` : ''}
     <button type="button" class="btn ghost full" data-gps="1" style="margin-top:10px">📍 지금 이 농지에 서 있어요 (GPS)</button>
     <p class="loc-msg" id="rg-msg">${f.lat != null ? `✅ 위치 저장됨: ${esc(f.locMsg || regionLabel(r))}` : ''}</p>`;
   };
   draw();
-  box.addEventListener('input', (e) => {
-    if (e.target.id === 'rg-emd') r.eupmyeon = e.target.value.trim();
-    if (e.target.id === 'rg-ri') r.ri = e.target.value.trim();
-  });
+  box.addEventListener('input', (e) => { if (e.target.id === 'rg-ri') r.ri = e.target.value.trim(); });
+  async function listEmd() {
+    draw();
+    try { emds = Object.keys((await loadGeo())[r.sido]?.[r.sigungu]?.[2] || {}); } catch { emds = []; }
+    draw();
+  }
+  if (r.sigungu && !r.eupmyeon) listEmd();
   box.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.sido) { r.sido = b.dataset.sido; delete r.sigungu; setFromSido(); draw(); }
-    else if (b.dataset.sgg) { r.sigungu = b.dataset.sgg; draw(); find(); }
+    else if (b.dataset.sgg) { r.sigungu = b.dataset.sgg; await listEmd(); find(); }
+    else if (b.dataset.emd) { r.eupmyeon = b.dataset.emd; find(); }
+    else if (b.dataset.reset === 'emd') { delete r.eupmyeon; delete r.ri; await listEmd(); }
     else if (b.dataset.reset === 'sido') { Object.keys(r).forEach((k) => delete r[k]); delete f.lat; draw(); }
     else if (b.dataset.reset === 'sigungu') { delete r.sigungu; delete r.eupmyeon; delete r.ri; draw(); }
-    else if (b.dataset.find) find();
     else if (b.dataset.gps) {
       $('#rg-msg', box).textContent = '위치 찾는 중…';
       try { const p = await locate(); Object.assign(f, p, { locSource: 'gps', locMsg: `GPS (${p.lat}, ${p.lon})` }); draw(); }

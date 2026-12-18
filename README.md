@@ -31,7 +31,8 @@ js/data.js          ① 작물 지식, 일의 종류(KINDS), 일기 버튼(ACTS)
 js/regions.js       ② 도·시군구 목록
 js/planner.js       ③ ⭐ 날씨 기반 자동 스케줄링 AI (미루기/당기기, 우선순위, 시간대)
 js/assistant.js     ④ 비료 계산, 수확 예측, 작물 질문 답변
-js/weather.js       ⑤ 14일·시간별 예보, 지명 검색, GPS
+js/weather.js       ⑤ 14일·시간별 예보, 주소→좌표(geo-kr.json), GPS
+js/geo-kr.json      ⑫ 전국 시군구·읍면동 중심 좌표 (2013 행정구역)
 js/db.js · store.js ⑥ 저장소와 앱 상태 (폰에만 저장)
 js/ui.js            ⑦ 시트, 음성 입력, 사진, 공유, 전화번호 자동 인식
 js/views/*.js       ⑧ 탭별 화면 (home, cal, diary, chat, crew, setup)
@@ -70,3 +71,4 @@ python3 -m http.server 8000
 
 - 비료량은 농촌진흥청 표준시비량을 참고한 **근사치**, 비료 가격은 **예시**예요. 앱에서 가격을 고칠 수 있어요.
 - 날씨: [Open-Meteo](https://open-meteo.com) (비상업용 무료)
+- 행정구역 좌표: [southkorea/southkorea-maps](https://github.com/southkorea/southkorea-maps) (통계청 2013 경계) 에서 중심점을 계산

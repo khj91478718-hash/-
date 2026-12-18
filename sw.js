@@ -1,10 +1,10 @@
 // 서비스 워커: 앱 파일을 폰에 저장해 두고, 인터넷이 없어도 앱이 열리게 해줘요.
 // 앱 파일을 고치면 VERSION 숫자를 올려야 폰에서 새 버전을 받아요!
-const VERSION = 'farm-ai-v3';
+const VERSION = 'farm-ai-v4';
 const FILES = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/art.js', 'js/data.js', 'js/db.js', 'js/weather.js', 'js/assistant.js',
-  'js/planner.js', 'js/regions.js', 'js/store.js', 'js/ui.js',
+  'js/planner.js', 'js/regions.js', 'js/geo-kr.json', 'js/store.js', 'js/ui.js',
   'js/views/common.js', 'js/views/home.js', 'js/views/cal.js', 'js/views/diary.js', 'js/views/chat.js', 'js/views/crew.js', 'js/views/setup.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'img/welcome.jpg', 'img/home.jpg', 'img/field.jpg', 'img/wheat.jpg', 'img/harvest.jpg',
