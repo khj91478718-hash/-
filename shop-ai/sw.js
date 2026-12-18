@@ -1,6 +1,6 @@
 // 서비스 워커: 앱 파일을 폰에 저장해 두고 인터넷이 없어도 열리게 해요.
 // 앱 파일을 고치면 VERSION 을 올려야 폰에서 새 버전을 받아요!
-const VERSION = 'fitpick-v5';
+const VERSION = 'fitpick-v6';
 const FILES = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/data.js', 'js/store.js', 'js/fit.js', 'js/art.js', 'js/chat.js', 'js/ergo.js',

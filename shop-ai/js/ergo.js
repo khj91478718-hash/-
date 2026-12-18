@@ -74,9 +74,11 @@ export function ergoFor(p, b = S.body) {
     if (e.armH) {
       const rel = e.armH - (Array.isArray(e.seatH) ? Math.min(e.seatH[1], Math.max(e.seatH[0], s.popliteal)) : e.seatH);
       const d2 = rel - s.sitElbow;
-      const v2 = judge(d2, 4, 8);
+      const low = p.cat === 'sofa' && rel < 12; // 낮은 팔걸이 디자인
+      const v2 = low ? 'warn' : judge(d2, 4, 8);
       add('팔걸이 높이', `좌판 위 ${rel}cm`, `${s.sitElbow}cm`, v2,
-        v2 === 'good' ? '팔꿈치를 올리면 어깨가 편하게 내려가요.' : d2 > 0 ? `${d2}cm 높아 팔을 올리면 어깨가 들려요.` : `${-d2}cm 낮아 팔을 올리면 몸이 기울어요.`);
+        low ? `좌판보다 ${rel}cm만 높은 낮은 팔걸이라 앉아서 팔을 올리기엔 ${-d2}cm 낮아요. 대신 누울 때 머리를 베기 좋은 높이예요.`
+        : v2 === 'good' ? '팔꿈치를 올리면 어깨가 편하게 내려가요.' : d2 > 0 ? `${d2}cm 높아 팔을 올리면 어깨가 들려요.` : `${-d2}cm 낮아 팔을 올리면 몸이 기울어요.`);
     }
     // 소파: 누워서 쉴 수 있나
     if (p.cat === 'sofa' && e.seatW) {

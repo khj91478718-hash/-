@@ -77,11 +77,11 @@ export const PRODUCTS = [
   //   소파·의자: seatH 좌판 높이(조절식은 [최소, 최대]), seatD 좌판 깊이, backH 등받이 높이, armH 팔걸이 높이, seatW 좌석 폭
   //   책상: topH 상판 높이, thick 상판 두께 / 침대: len 길이, width 폭, topH 매트리스 윗면 높이
   //   수납: shelves 칸 높이들, topReach 맨 위 칸 높이, surface 상판으로 쓸 수 있으면 true
-  // ✅ 실제 상품: 치수·소재는 이케아 상품 페이지 기준 / 가격·평점·후기는 아직 예시 값
-  { id: 'i1', mall: 'ikea', cat: 'sofa', shape: 'sofa', color: '#ece8df', brand: 'IKEA', name: 'LILLESÄTER 릴레세테르 소파 악스발 오프화이트', price: 699000, fit: null, styles: ['natural', 'minimal', 'modern'],
+  // ✅ 실제 상품: 가격·치수·소재는 이케아 상품 페이지 기준 / 평점·후기 수는 아직 예시 값
+  { id: 'i1', mall: 'ikea', cat: 'sofa', shape: 'sofa', color: '#ece8df', brand: 'IKEA', name: 'LILLESÄTER 릴레세테르 소파 악스발 오프화이트', price: 1249000, fit: null, styles: ['natural', 'minimal', 'modern'],
     dims: { w: 269, d: 90, h: 69 },
-    ergo: { seatH: 44, seatD: 65, backH: 69, armW: 16, seatW: 237, legH: 2, support: 'pocket-hr' }, // seatW = 전체 폭 269 − 팔걸이 16×2
-    spec: [['상품번호', '206.210.46'], ['크기', '폭 269 × 깊이 90 × 높이 69cm'], ['좌석', '높이 44cm · 깊이 65cm'], ['팔걸이 두께', '16cm'], ['다리 높이', '2cm'], ['쿠션', '포켓스프링 + 고탄력 폼 55kg/m³'], ['패브릭', '폴리에스테르 100% (90% 이상 재활용)']],
+    ergo: { seatH: 44, seatD: 65, backH: 69, armH: 51, armW: 16, seatW: 234, legH: 2, support: 'pocket-hr' },
+    spec: [['상품번호', '206.210.46'], ['크기', '폭 269 × 깊이 90 × 높이 69cm'], ['시트', '높이 44cm · 깊이 65cm · 폭 234cm'], ['팔걸이', '높이 51cm · 너비 16cm'], ['가구 밑 여유공간', '2cm'], ['쿠션', '포켓스프링 + 고탄력 폼 55kg/m³'], ['패브릭', '폴리에스테르 100% (90% 이상 재활용)']],
     real: true, rating: 4.6, reviews: 1820, returnRate: 5, q: 'LILLESÄTER', url: 'https://www.ikea.com/kr/ko/p/lillesaeter-4-seat-sofa-axvall-off-white-s69614266/' },
   { id: 'i2', mall: 'ikea', cat: 'sofa', shape: 'sofa', color: '#56606b', brand: 'IKEA', name: '컴팩트 2인용 소파 다크그레이', price: 299000, fit: null, styles: ['modern', 'minimal'], dims: { w: 160, d: 82, h: 80 }, ergo: { seatH: 44, seatD: 54, backH: 80, armH: 62, seatW: 140 }, rating: 4.4, reviews: 960, returnRate: 4, q: '2인용 소파', url: '' },
   { id: 'i3', mall: 'ikea', cat: 'bed', shape: 'bed', color: '#e9e2d3', brand: 'IKEA', name: '원목 퀸 침대 프레임', price: 349000, fit: null, styles: ['natural', 'minimal'], dims: { w: 160, d: 209, h: 90 }, ergo: { len: 200, width: 160, topH: 50 }, rating: 4.7, reviews: 2410, returnRate: 3, q: '퀸 침대 프레임', url: '' },
