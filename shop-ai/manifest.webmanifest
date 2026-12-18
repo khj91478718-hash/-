@@ -1,0 +1,17 @@
+{
+  "name": "FITPICK 맞춤 쇼핑 AI 스토어",
+  "short_name": "FITPICK",
+  "description": "내 체형·취향·공간 크기에 맞춰 골라주는 쇼핑",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
