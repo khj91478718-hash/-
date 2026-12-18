@@ -3,12 +3,13 @@
 // - 작물·일기·게시글(사진 포함): IndexedDB (사진처럼 큰 데이터도 OK)
 
 const DB_NAME = 'farm-ai';
-const STORES = ['crops', 'diary', 'posts'];
+// crops 작물 / diary 기록 / posts 크루 소식 / fields 농지(필지) / contacts 연락처 / tasks 내가 넣은 일정
+const STORES = ['crops', 'diary', 'posts', 'fields', 'contacts', 'tasks'];
 let dbPromise;
 
 function open() {
   dbPromise ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(DB_NAME, 2); // 저장 칸이 늘면 숫자를 올려요
     req.onupgradeneeded = () => {
       for (const s of STORES) {
         if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: 'id' });

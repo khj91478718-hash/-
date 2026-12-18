@@ -10,7 +10,7 @@ export const CROPS = {
     fert: { N: 9, P: 4.5, K: 5.7 }, compost: 1000,
     tip: '벼는 이삭이 고개를 숙이고 누렇게 익으면 거둘 때예요. 수확 2~3주 전엔 논물을 빼 주세요.',
     tasks: [
-      { day: 7, text: '모내기 후 활착 확인, 논물 3cm 유지' },
+      { day: 7, text: '모 활착 확인, 논물 3cm 유지' },
       { day: 15, text: '논 김매기·제초' },
       { day: 25, text: '새끼치기 확인 + 가지거름' },
       { day: 40, text: '중간 물떼기 (논바닥 살짝 말리기)' },
@@ -172,3 +172,57 @@ export const CITIES = [
 ];
 
 export const PYEONG_M2 = 3.3058; // 1평 = 3.3058㎡
+
+// ── 일의 종류 (일정·기록·알림이 모두 이 이름으로 연결돼요) ──────────
+// min: 100평 기준 걸리는 시간(분) / weight: 급한 정도 점수 / blocks: 하기 좋은 시간대 순서
+export const KINDS = {
+  harvest: { name: '수확', min: 60, weight: 50, blocks: ['morning', 'afternoon'] },
+  spray:   { name: '방제(약 치기)', min: 25, weight: 40, blocks: ['dawn', 'evening', 'morning'] },
+  fert:    { name: '비료 주기', min: 20, weight: 30, blocks: ['morning', 'afternoon', 'dawn'] },
+  mulch:   { name: '비닐 덮기', min: 40, weight: 25, blocks: ['morning', 'afternoon'] },
+  plant:   { name: '심기·파종', min: 40, weight: 35, blocks: ['morning', 'afternoon'] },
+  weed:    { name: '풀 뽑기', min: 30, weight: 15, blocks: ['dawn', 'morning', 'afternoon'] },
+  water:   { name: '물 주기', min: 15, weight: 20, blocks: ['dawn', 'evening'] },
+  care:    { name: '돌보기', min: 20, weight: 20, blocks: ['morning', 'dawn', 'afternoon'] },
+  protect: { name: '보호 작업', min: 30, weight: 45, blocks: ['afternoon', 'morning'] },
+  rental:  { name: '농기구 예약', min: 10, weight: 35, blocks: ['morning'] },
+};
+
+// 작물 할 일 글자를 보고 종류를 정해요
+export function kindOf(text) {
+  if (/수확|벼 베기|추수/.test(text)) return 'harvest';
+  if (/방제|탄저|약/.test(text)) return 'spray';
+  if (/거름|비료/.test(text)) return 'fert';
+  if (/멀칭|비닐/.test(text)) return 'mulch';
+  if (/심기|파종|모내기|보식/.test(text)) return 'plant';
+  if (/풀|제초|김매기|잡초/.test(text)) return 'weed';
+  if (/물/.test(text)) return 'water';
+  return 'care';
+}
+
+// ── 일기에서 고르는 "오늘 한 일" (큰 버튼) ─────────────────────
+// kind 가 있으면 AI 일정에 반영돼요. icon 은 art.js 의 ACT_ICON 이름이에요.
+export const ACTS = [
+  { id: 'water',   name: '물 줬어요',     kind: 'water' },
+  { id: 'fert',    name: '비료 줬어요',   kind: 'fert' },
+  { id: 'spray',   name: '약 쳤어요',     kind: 'spray' },
+  { id: 'mulch',   name: '비닐 덮었어요', kind: 'mulch' },
+  { id: 'weed',    name: '풀 뽑았어요',   kind: 'weed' },
+  { id: 'plant',   name: '심었어요',      kind: 'plant' },
+  { id: 'prune',   name: '순 땄어요',     kind: 'care' },
+  { id: 'stake',   name: '지주 세웠어요', kind: 'care' },
+  { id: 'harvest', name: '수확했어요',    kind: 'harvest' },
+  { id: 'look',    name: '살펴봤어요',    kind: null },
+  { id: 'bug',     name: '벌레·병 봤어요', kind: null },
+  { id: 'buy',     name: '농자재 샀어요', kind: null },
+];
+
+// 수확 때 빌리면 좋은 농기구 (농기구 대여 연계)
+export const RENTAL = {
+  rice: { tool: '콤바인', before: 7, minPyeong: 0 },
+  potato: { tool: '감자 수확기(굴취기)', before: 7, minPyeong: 300 },
+  sweetpotato: { tool: '고구마 수확기(굴취기)', before: 7, minPyeong: 300 },
+  bean: { tool: '콩 탈곡기', before: 5, minPyeong: 300 },
+  garlic: { tool: '마늘 수확기', before: 7, minPyeong: 500 },
+  onion: { tool: '양파 수확기', before: 7, minPyeong: 500 },
+};

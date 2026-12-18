@@ -24,19 +24,29 @@
 <body>
   <header class="top">
     <h1 id="title">농사 비서</h1>
-    <button class="icon-btn" id="btn-settings" aria-label="설정"></button>
+    <button class="filter-chip" id="btn-filter" data-act="pick-filter" hidden></button>
+    <button class="icon-btn" id="btn-bell" data-act="inbox" aria-label="알림"></button>
+    <button class="icon-btn" id="btn-settings" aria-label="설정 (글자 크기·햇빛 모드·알림·농지)"></button>
   </header>
 
-  <!-- 각 탭의 화면은 js/app.js 가 여기에 그려요 -->
+  <!-- 각 탭의 화면은 js/views/ 의 파일들이 여기에 그려요 -->
   <main id="view"></main>
 
-  <nav class="tabs" id="tabs">
+  <!-- 하단 탭 5개: 엄지로 누르기 쉬운 아래쪽에 고정 -->
+  <nav class="tabs" id="tabs" hidden>
     <button data-tab="home"><span></span>홈</button>
-    <button data-tab="calc"><span></span>계산</button>
-    <button data-tab="plan"><span></span>일정</button>
+    <button data-tab="cal"><span></span>달력</button>
     <button data-tab="diary"><span></span>일기</button>
-    <button data-tab="feed"><span></span>피드</button>
+    <button data-tab="chat"><span></span>비서</button>
+    <button data-tab="crew"><span></span>크루</button>
   </nav>
+
+  <!-- 말로 입력할 때 뜨는 큰 창 -->
+  <div class="listen" id="listen" hidden role="status" aria-live="polite">
+    <div class="listen-dot"></div>
+    <p id="listen-text">말씀해 주세요…</p>
+    <button class="btn" id="listen-stop">다 말했어요</button>
+  </div>
 
   <!-- 아래에서 올라오는 입력창(시트) -->
   <div class="sheet-bg" id="sheet-bg" hidden>
