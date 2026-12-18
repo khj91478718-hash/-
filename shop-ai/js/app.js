@@ -4,6 +4,7 @@ import { S, save, reset, learn } from './store.js';
 import { sizeFor, roomFit, floorPlan, tasteMatch, rank, reasons, bodyDims, topStyles, pyeongToCm, RISK, ROOM_STATUS, PREF_NAME } from './fit.js';
 import { productArt, ICON } from './art.js';
 import { reply } from './chat.js';
+import { ergoFor, ergoFigure, VERDICT } from './ergo.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -230,11 +231,29 @@ function detail(id) {
       <div class="taste"><span>내 취향 일치</span><div class="meter"><span style="width:${tm}%"></span></div><b>${tm}%</b></div>
       <p class="style-tags">${p.styles.map((s) => `<span>#${STYLES[s].name}</span>`).join('')}${p.fit ? `<span>#${{ slim: '슬림핏', regular: '레귤러핏', over: '오버핏' }[p.fit]}</span>` : ''}</p>
     </section>
-    ${ai}
+    ${ai}${isFurn(p) ? ergoBox(p) : ''}
     <section class="row-btns pad"><button class="btn line" data-cmp="${id}">${inCmp ? '✓ 비교함에 담김' : '+ 비교함 담기'}</button><button class="btn line" data-ask="${id}">${ICON.ai} AI에게 물어보기</button></section>
     <section class="sec"><div class="sec-h"><h3>비슷한 상품 비교</h3></div>${rail(similar)}</section>
     <div class="buy-bar"><button class="like-big ${liked ? 'on' : ''}" data-like="${id}" aria-label="좋아요">${liked ? ICON.heartFill : ICON.heart}</button>
       <a class="buy" href="${buyUrl(p)}" target="_blank" rel="noopener" data-buy="${id}">${mall.name}에서 구매하기 ${ICON.ext}</a></div>`;
+}
+
+// 인체공학 분석 카드
+function ergoBox(p) {
+  if (!p.ergo) return '';
+  if (!S.body) return `<a class="ai-box empty-box" href="#/my/body"><b>키를 입력하면 인체공학 분석을 해드려요</b><span>입력하기 →</span></a>`;
+  const g = ergoFor(p);
+  if (!g) return '';
+  const s = g.s;
+  return `<section class="ai-box ergo">
+    <div class="ai-h"><i>${ICON.user}</i><h3>AI 인체공학 분석</h3><span class="badge ${VERDICT[g.grade].cls}">${g.score}점</span></div>
+    <p class="ergo-sum">${g.summary}</p>
+    ${ergoFigure(p)}
+    <ul class="ergo-list">${g.items.map((it) => `<li><div class="ergo-row"><b>${it.label}</b><span class="badge ${VERDICT[it.v].cls}">${VERDICT[it.v].name}</span></div>
+      <div class="ergo-vals"><span>이 상품 <b>${it.val}</b></span><span>나에게 맞는 값 <b>${it.ideal}</b></span></div><p>${it.tip}</p></li>`).join('')}</ul>
+    <details class="ergo-body"><summary>내 신체 치수 (키 ${s.H}cm로 추정)</summary>
+      <p>앉았을 때 무릎 뒤 높이 ${s.popliteal}cm · 엉덩이~무릎 뒤 ${s.buttockPop}cm · 앉은 팔꿈치 높이 ${s.sitElbow}cm · 어깨 너비 ${s.shoulderW}cm · 편하게 손 닿는 높이 ${s.reach}cm</p></details>
+    <p class="muted small">키 대비 평균 신체 비율로 계산한 참고값이에요. 상품 치수는 예시예요.</p></section>`;
 }
 
 // ── 5. 비교 ──────────────────────────────────────────────────
@@ -268,6 +287,7 @@ function compare() {
       ${row('가격', (p) => `<b>${won(price(p))}</b>${off(p) ? ` <span class="off">${off(p)}%</span>` : ''}`)}
       ${row('맞춤', fitCell)}
       ${row('반품 위험', riskCell)}
+      ${list.some((p) => p.ergo) ? row('인체공학', (p) => { const g = ergoFor(p); return g ? `<span class="badge ${VERDICT[g.grade].cls}">${g.score}점</span>` : '-'; }) : ''}
       ${row('취향 일치', (p) => `${tasteMatch(p)}%`)}
       ${row('평점', (p) => `★ ${p.rating}<br><small>${p.reviews.toLocaleString()}</small>`)}
       ${row('배송', (p) => `<small>${MALLS[p.mall].ship}</small>`)}
@@ -453,7 +473,7 @@ document.addEventListener('click', (e) => {
     save(); rerender(); return;
   }
   const askB = t.closest('[data-ask]');
-  if (askB) { chatCtx = askB.dataset.ask; location.hash = '#/chat'; setTimeout(() => ask(`이거 ${isFurn(byId(chatCtx)) ? '내 방에 들어가?' : '사이즈 맞을까?'}`), 0); return; }
+  if (askB) { chatCtx = askB.dataset.ask; location.hash = '#/chat'; setTimeout(() => ask(`이거 ${isFurn(byId(chatCtx)) ? '앉으면 편할까? 인체공학적으로 알려줘' : '사이즈 맞을까?'}`), 0); return; }
   if (t.closest('[data-ask-cmp]')) { location.hash = '#/chat'; setTimeout(() => ask('비교함 상품 비교해줘'), 0); return; }
   const qb = t.closest('[data-q]');
   if (qb) { ask(qb.dataset.q); return; }

@@ -3,6 +3,7 @@
 //   나중에 실제 AI(Claude API 등)로 바꾸려면 reply() 함수만 교체하면 돼요.
 import { PRODUCTS, MALLS, CATS, isFurn, byId } from './data.js';
 import { S } from './store.js';
+import { ergoFor, VERDICT } from './ergo.js';
 import { sizeFor, roomFit, rank, bodyDims, topStyles, pyeongToCm, PREF_NAME, RISK, ROOM_STATUS } from './fit.js';
 
 const won = (n) => n.toLocaleString('ko-KR') + '원';
@@ -75,6 +76,16 @@ export function reply(qRaw, ctx) {
 
   if (/^(안녕|하이|hi|hello|반가)/i.test(q)) {
     return { text: `안녕하세요! 저는 나에게 맞는 것만 골라주는 쇼핑 AI예요.\n체형·취향·방 크기를 알고 있어서 사이즈, 코디, 가구 크기까지 같이 고민해 드려요.`, chips: CHIPS };
+  }
+
+  // 0) 인체공학 질문
+  if (/(인체공학|편할까|편해|편한|앉으면|앉았을|누우면|허리|자세|높이)/.test(q)) {
+    const target = p && isFurn(p) ? p : null;
+    if (!S.body) return { text: '키를 알려주시면 앉았을 때 발이 닿는지, 등이 기대지는지까지 분석해 드려요.', action: { label: '체형 입력하기', href: '#/my/body' } };
+    if (target) return aboutErgo(target);
+    let list = PRODUCTS.filter((x) => x.ergo && (!cats.length || cats.includes(x.cat)));
+    list = list.map((x) => ({ x, g: ergoFor(x) })).sort((a, b) => b.g.score - a.g.score);
+    return { text: `키 ${S.body.height}cm 체형 기준 인체공학 점수가 높은 순서예요.\n${list.slice(0, 4).map(({ x, g }) => `· ${x.name} — ${g.score}점`).join('\n')}`, cards: list.slice(0, 6).map(({ x }) => x.id) };
   }
 
   // 1) 특정 상품 사이즈/공간 질문
@@ -158,6 +169,12 @@ export function reply(qRaw, ctx) {
   return { text: '이렇게 물어보세요!\n· "출근룩 5만원 이하로 추천해줘"\n· "오버핏 후드 무슨 사이즈?"\n· "가로 300 세로 350 방에 소파 들어가?"\n· "좋아요한 거 비교해줘"', chips: CHIPS };
 }
 
+function aboutErgo(p) {
+  const g = ergoFor(p);
+  if (!g) return aboutProduct(p);
+  return { text: `"${p.name}" 인체공학 점수 ${g.score}점\n${g.items.map((it) => `· ${it.label}: ${VERDICT[it.v].name} — ${it.tip}`).join('\n')}`, cards: [p.id] };
+}
+
 function aboutProduct(p) {
   if (isFurn(p)) {
     if (!S.room) return { text: `"${p.name}" 크기는 가로 ${p.dims.w} × 깊이 ${p.dims.d} × 높이 ${p.dims.h}cm예요. 방 크기를 입력하면 들어가는지 계산해 드려요.`, cards: [p.id], action: { label: '내 방 크기 입력', href: '#/my/room' } };
@@ -169,4 +186,4 @@ function aboutProduct(p) {
   return { text: `"${p.name}" 추천 사이즈는 ${f.size}예요 (확신도 ${f.conf}%, ${RISK[f.risk].name}).\n${f.lines.slice(1).join('\n')}`, cards: [p.id] };
 }
 
-export const CHIPS = ['출근룩 추천해줘', '내 사이즈 알려줘', '내 방에 맞는 소파', '5만원 이하 바지', '좋아요한 거 비교해줘'];
+export const CHIPS = ['출근룩 추천해줘', '내 사이즈 알려줘', '내 방에 맞는 소파', '나한테 편한 의자', '5만원 이하 바지', '좋아요한 거 비교해줘'];

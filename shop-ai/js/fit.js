@@ -4,6 +4,7 @@
 //   - 취향 학습 스타일 점수 (tasteMatch, rank)
 import { S } from './store.js';
 import { PRODUCTS, STYLES, CATS, isFurn } from './data.js';
+import { ergoFor, bodySeg } from './ergo.js';
 
 // ── 1. 체형 → 몸 치수 추정 ───────────────────────────────
 // 키·몸무게만으로 가슴둘레·허리둘레를 대략 추정해요(직접 입력하면 그 값을 써요).
@@ -28,8 +29,8 @@ export function sizeFor(p, b = S.body) {
   let best;
   let target;
   if (top) {
-    // 내 취향과 옷 디자인의 중간 정도 여유를 목표로 잡아요
-    const ease = (USER_EASE[b.pref] + DESIGN_EASE[p.fit]) / 2;
+    // 옷이 의도한 핏을 살리고, 내 취향(딱/적당/넉넉)만큼 더하거나 빼요
+    const ease = DESIGN_EASE[p.fit] + (USER_EASE[b.pref] - USER_EASE.regular) * 0.5;
     target = d.chest / 2 + ease;
     best = pick(sizes, (s) => p.sizes[s].chest, target);
   } else {
@@ -43,6 +44,10 @@ export function sizeFor(p, b = S.body) {
   if (top) {
     const room = Math.round((chart.chest * 2 - d.chest) * 10) / 10;
     lines.push(`${FIT_NAME[p.fit]} 제품이라 가슴 여유가 약 ${room}cm 생겨요.`);
+    const sh = chart.shoulder - bodySeg(b).shoulderW;
+    if (sh >= 5) lines.push(`어깨선이 약 ${sh}cm 내려오는 드롭숄더라 팔을 움직이기 편해요.`);
+    else if (sh <= -1) lines.push(`어깨가 ${-sh}cm 좁아 팔을 들 때 당길 수 있어요.`);
+    else lines.push(`어깨선이 어깨 끝에 딱 맞아요.`);
     const idealLen = Math.round(b.height * (p.cat === 'outer' && chart.length > 90 ? 0.61 : 0.4));
     const diff = chart.length - idealLen;
     if (diff >= 5) lines.push(`총장 ${chart.length}cm로 엉덩이를 덮는 긴 기장이에요.`);
@@ -178,6 +183,8 @@ export function score(p) {
   } else {
     const r = roomFit(p);
     if (r) s += r.status === 'ok' ? 12 : r.status === 'tight' ? 0 : -40;
+    const g = ergoFor(p);
+    if (g) s += (g.score - 75) * 0.3;
   }
   s += (p.rating - 4.5) * 10;
   return s;
@@ -196,6 +203,8 @@ export function reasons(p) {
   } else {
     const r = roomFit(p);
     if (r) out.push(ROOM_STATUS[r.status].name);
+    const g = ergoFor(p);
+    if (g && g.score >= 85) out.push(`체형 ${g.score}점`);
   }
   return out;
 }
