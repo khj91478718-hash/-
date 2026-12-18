@@ -68,7 +68,7 @@ export function ergoFor(p, b = S.body) {
     const v = d > 0 ? judge(d, p.cat === 'sofa' ? 6 : 3, 12) : judge(d, 8, 14);
     add('좌판 깊이', `${e.seatD}cm`, `${target}cm 안팎`, v,
       v === 'good' ? '등받이에 기대도 무릎 뒤가 눌리지 않아요.'
-        : d > 0 ? `${d}cm 깊어서 기대면 무릎 뒤가 좌판 끝에 걸려요. 허리 쿠션(두께 약 ${Math.min(d, 20)}cm)을 대면 좋아요.`
+        : d > 12 ? `${d}cm 깊은 라운지형이에요. 그냥 기대면 무릎 뒤가 좌판 끝에 걸려 엉덩이가 앞으로 미끄러져요. 등쿠션(두께 15cm 이상)을 대면 바르게 앉을 수 있고, 양반다리나 기대어 눕기엔 아주 편해요.` : d > 0 ? `${d}cm 깊어서 기대면 무릎 뒤가 좌판 끝에 걸려요. 허리 쿠션(두께 약 ${d}cm)을 대면 좋아요.`
           : `${-d}cm 얕아서 허벅지를 충분히 받쳐주지 못해요.`);
     // 팔걸이 높이
     if (e.armH) {
@@ -84,6 +84,8 @@ export function ergoFor(p, b = S.body) {
       const v3 = lie >= -5 ? 'good' : lie >= -25 ? 'warn' : 'bad';
       add('누워 쉬기', `좌석 폭 ${e.seatW}cm`, `키 ${s.H}cm`, v3,
         v3 === 'good' ? '쭉 뻗고 누울 수 있어요.' : v3 === 'warn' ? '팔걸이에 머리·발을 걸치면 누울 수 있어요.' : '무릎을 굽혀야 누울 수 있어요.');
+      if (e.support === 'pocket-hr') add('쿠션 지지력', '포켓스프링 + 고탄력 폼', '단단한 지지', 'good', '스프링이 하나씩 따로 움직여 체중을 고르게 받쳐요. 오래 앉아도 엉덩이가 덜 꺼져서 허리 부담이 적어요.');
+      if (e.legH != null && e.legH < 5) add('바닥 틈', `다리 ${e.legH}cm`, '로봇청소기 약 10cm', 'warn', '바닥에 거의 붙어 있어 로봇청소기가 들어가지 못해요. 대신 흔들림 없이 안정적이에요.');
       const seats = Math.floor(e.seatW / 60);
       add('앉는 인원', `${seats}명 여유`, '1인당 60cm', 'good', `어깨 너비 ${s.shoulderW}cm 기준으로 ${seats}명이 팔이 닿지 않게 앉아요.`);
     }

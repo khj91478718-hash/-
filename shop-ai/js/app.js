@@ -223,12 +223,13 @@ function detail(id) {
   view.innerHTML = `${header('', true, `<a class="icon" href="#/compare" aria-label="비교함">${ICON.scale}${S.compare.length ? `<em>${S.compare.length}</em>` : ''}</a>`)}
     <div class="hero">${productArt(p)}</div>
     <section class="info">
-      <p class="brand">${esc(p.brand)} <span class="mall ${p.mall}">${mall.name}</span> <span class="tag-ex">예시 상품</span></p>
+      <p class="brand">${esc(p.brand)} <span class="mall ${p.mall}">${mall.name}</span> <span class="tag-ex">${p.real ? '실제 상품' : '예시 상품'}</span></p>
       <h2>${esc(p.name)}</h2>
       <p class="rating">★ ${p.rating} <span>후기 ${p.reviews.toLocaleString()}</span></p>
       <p class="price-big">${off(p) ? `<s>${won(p.price)}</s><b class="off">${off(p)}%</b>` : ''}<b>${won(price(p))}</b></p>
       <p class="ship">${mall.ship}</p>
       <div class="taste"><span>내 취향 일치</span><div class="meter"><span style="width:${tm}%"></span></div><b>${tm}%</b></div>
+      ${p.spec ? `<table class="spec">${p.spec.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>` : ''}
       <p class="style-tags">${p.styles.map((s) => `<span>#${STYLES[s].name}</span>`).join('')}${p.fit ? `<span>#${{ slim: '슬림핏', regular: '레귤러핏', over: '오버핏' }[p.fit]}</span>` : ''}</p>
     </section>
     ${ai}${isFurn(p) ? ergoBox(p) : ''}
@@ -253,7 +254,7 @@ function ergoBox(p) {
       <div class="ergo-vals"><span>이 상품 <b>${it.val}</b></span><span>나에게 맞는 값 <b>${it.ideal}</b></span></div><p>${it.tip}</p></li>`).join('')}</ul>
     <details class="ergo-body"><summary>내 신체 치수 (키 ${s.H}cm로 추정)</summary>
       <p>앉았을 때 무릎 뒤 높이 ${s.popliteal}cm · 엉덩이~무릎 뒤 ${s.buttockPop}cm · 앉은 팔꿈치 높이 ${s.sitElbow}cm · 어깨 너비 ${s.shoulderW}cm · 편하게 손 닿는 높이 ${s.reach}cm</p></details>
-    <p class="muted small">키 대비 평균 신체 비율로 계산한 참고값이에요. 상품 치수는 예시예요.</p></section>`;
+    <p class="muted small">키 대비 평균 신체 비율로 계산한 참고값이에요. ${p.real ? '상품 치수는 이케아 상품 페이지 기준이에요.' : '상품 치수는 예시예요.'}</p></section>`;
 }
 
 // ── 5. 비교 ──────────────────────────────────────────────────
