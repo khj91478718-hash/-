@@ -1,0 +1,17 @@
+{
+  "name": "나만의 농사 AI 비서",
+  "short_name": "농사 비서",
+  "description": "평수와 작물만 입력하면 시작하는 농사 비서",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6ead3",
+  "theme_color": "#f6ead3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

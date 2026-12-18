@@ -1,0 +1,299 @@
+/* 🍂 가을 추수 테마: 크림빛 하늘 + 황금 들판 + 단풍 주황 + 흙 갈색 */
+:root {
+  --bg: #f6ead3;
+  --card: #fffaf0;
+  --line: #ead7b4;
+  --ink: #3b2a1e;
+  --sub: #8a7158;
+  --accent: #e9a93b;
+  --accent-ink: #3b2a1e;
+  --rust: #c0562a;
+  --band: #f0dcb4;
+  --good: #6f8a3c;
+  --warn: #c0562a;
+  --radius: 20px;
+  --title: 'Jua', 'Noto Sans KR', sans-serif;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  /* 가을 밤 들판 */
+  :root {
+    --bg: #211911; --card: #2d2218; --line: #4a3a28; --ink: #f6ead3; --sub: #c2ab8c;
+    --band: #3a2c1e; --rust: #f0935e; --good: #a9c47a; --warn: #f0935e;
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font: 16px/1.55 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  padding-bottom: calc(76px + var(--safe-b));
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+
+/* 상단 바 */
+.top {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(12px + var(--safe-t)) 18px 10px;
+  background: var(--bg);
+}
+.top h1 { font-size: 22px; font-weight: 800; }
+.icon-btn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card); font-size: 20px; cursor: pointer; }
+
+main { padding: 4px 16px 24px; max-width: 640px; margin: 0 auto; }
+section { margin-bottom: 22px; }
+.sec-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 10px; }
+.sec-title h2 { font-size: 18px; font-weight: 800; }
+.label { color: var(--rust); font-weight: 700; font-size: 14px; }
+.muted { color: var(--sub); font-size: 14px; }
+.small { font-size: 13px; color: var(--sub); }
+
+.card { background: var(--card); border-radius: var(--radius); padding: 16px; }
+.card + .card { margin-top: 10px; }
+.band { background: var(--band); border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+
+/* 버튼 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 800; cursor: pointer;
+}
+.btn.ghost { background: transparent; border: 1.5px solid var(--line); color: var(--ink); font-weight: 600; }
+.btn.full { width: 100%; }
+.btn.sm { min-height: 38px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+.link { background: none; border: 0; color: var(--rust); font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+
+/* 입력 */
+.field { display: grid; gap: 6px; margin-bottom: 14px; }
+.field > span { font-weight: 700; font-size: 14px; }
+input, select, textarea {
+  width: 100%; min-height: 48px; padding: 10px 14px; font-size: 16px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg);
+}
+textarea { min-height: 90px; resize: vertical; }
+.row { display: flex; gap: 10px; align-items: center; }
+.row > * { flex: 1; }
+
+/* 작물 고르기 칩 */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--card); cursor: pointer; font-weight: 600;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* 홈: 인사 + 오늘 날씨 */
+.hero {
+  background: var(--accent); color: var(--accent-ink); border-radius: 24px; padding: 20px;
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center;
+}
+.hero h2 { font-size: 24px; font-weight: 800; }
+.hero .big { font-size: 54px; line-height: 1; grid-row: span 2; }
+.hero p { margin: 0; font-weight: 500; }
+
+/* 할 일 목록 */
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.todo li {
+  display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start;
+  background: var(--card); border-radius: 14px; padding: 12px 14px; font-size: 15px;
+}
+.todo li i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: var(--bg); }
+.todo li.warn i { background: #f6d3c7; }
+.todo li.good i { background: #d4ead9; }
+.todo li.task i { background: #fde3c2; }
+.todo li.done { opacity: .45; text-decoration: line-through; }
+
+/* 내 작물 카드 (가로 스크롤) */
+.crops { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.crop {
+  scroll-snap-align: start; background: var(--card); border-radius: var(--radius); padding: 14px;
+  border: 0; text-align: left; cursor: pointer; display: grid; gap: 4px; justify-items: center;
+}
+.crop b { font-size: 16px; }
+.crop .dday { background: var(--bg); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; color: var(--rust); }
+
+/* 성장 링: 원이 차오르면서 작물이 자라요 */
+.ring { --p: 0; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--line) 0); }
+.ring > span { width: 78px; height: 78px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 38px; }
+.ring.lg { width: 132px; height: 132px; }
+.ring.lg > span { width: 108px; height: 108px; font-size: 54px; }
+.bounce { animation: bounce 2.4s ease-in-out infinite; }
+@keyframes bounce { 50% { transform: translateY(-4px) rotate(-4deg); } }
+
+/* 비서 채팅 */
+.chat { display: grid; gap: 8px; margin-bottom: 10px; max-height: 340px; overflow-y: auto; }
+.bubble { max-width: 86%; padding: 10px 14px; border-radius: 16px; white-space: pre-line; font-size: 15px; }
+.bubble.bot { background: var(--card); border-top-left-radius: 4px; }
+.bubble.me { background: var(--accent); color: var(--accent-ink); justify-self: end; border-top-right-radius: 4px; }
+.quick { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
+.quick button { flex: none; border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+
+/* 견적서 */
+.quote { width: 100%; border-collapse: collapse; font-size: 15px; }
+.quote th { text-align: left; font-size: 13px; color: var(--sub); font-weight: 500; padding: 6px 0; border-bottom: 1.5px solid var(--line); }
+.quote td { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.quote td:last-child, .quote th:last-child { text-align: right; }
+.quote tfoot td { font-weight: 800; font-size: 18px; border: 0; padding-top: 12px; }
+.quote .why { display: block; font-size: 12.5px; color: var(--sub); }
+.total { color: var(--rust); }
+
+/* 7일 날씨 */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day { border: 0; background: var(--card); border-radius: 14px; padding: 8px 2px; text-align: center; font-size: 13px; cursor: pointer; display: grid; gap: 2px; }
+.day .ic { font-size: 22px; }
+.day .t { font-weight: 700; }
+.day .pop { color: #3a7bbf; font-size: 12px; }
+.day[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.day .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rust); margin: 2px auto 0; }
+
+/* 일기 타임라인 */
+.timeline { display: grid; gap: 12px; }
+.entry { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.entry img, .post img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.entry .body, .post .body { padding: 12px 14px; }
+.entry .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); }
+.mycrop { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; border: 0; text-align: left; cursor: pointer; }
+.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+
+/* 피드 (인스타그램 느낌) */
+.post { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.post + .post { margin-top: 14px; }
+.post .head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-weight: 800; color: var(--accent-ink); flex: none; }
+.post .emoji-pic { aspect-ratio: 4/3; display: grid; place-items: center; font-size: 96px; background: linear-gradient(160deg, #fde3c2, #f2ead9); }
+.post .acts { display: flex; gap: 4px; padding: 0 8px; }
+.post .acts button { background: none; border: 0; min-height: 44px; padding: 0 8px; font-size: 15px; cursor: pointer; }
+.post .acts .liked { color: var(--rust); font-weight: 700; }
+.comments { padding: 0 14px 12px; display: grid; gap: 4px; font-size: 14px; }
+.tag { display: inline-block; background: var(--bg); border-radius: 999px; padding: 1px 10px; font-size: 13px; margin-left: 4px; }
+.sample { font-size: 12px; color: var(--sub); text-align: center; margin-top: 14px; }
+
+/* 하단 탭 */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--card); border-top: 1px solid var(--line);
+  padding: 6px 6px calc(6px + var(--safe-b));
+}
+.tabs button { border: 0; background: none; display: grid; justify-items: center; gap: 0; font-size: 12px; font-weight: 600; color: var(--sub); min-height: 52px; cursor: pointer; border-radius: 12px; }
+.tabs button span { font-size: 22px; line-height: 1.2; filter: grayscale(.8); opacity: .7; }
+.tabs button[aria-current="page"] { color: var(--ink); background: var(--bg); }
+.tabs button[aria-current="page"] span { filter: none; opacity: 1; }
+
+/* 시트(모달) */
+.sheet-bg { position: fixed; inset: 0; z-index: 10; background: rgba(20, 16, 10, .45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet-bg[hidden] { display: none; }
+.sheet {
+  width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+  background: var(--bg); border-radius: 24px 24px 0 0; padding: 20px 18px calc(20px + var(--safe-b));
+  animation: up .22s ease-out;
+}
+.sheet h2 { font-size: 20px; font-weight: 800; margin-bottom: 16px; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+
+.toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-b)); transform: translateX(-50%); z-index: 20;
+  background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+
+.empty { text-align: center; padding: 28px 16px; color: var(--sub); }
+.empty .big { font-size: 48px; }
+.photo-pick { display: grid; place-items: center; aspect-ratio: 4/3; border: 2px dashed var(--line); border-radius: 14px; cursor: pointer; overflow: hidden; color: var(--sub); }
+.photo-pick img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 첫 화면(시작하기) */
+.welcome { text-align: center; padding: 20px 0 10px; }
+.welcome .big { font-size: 72px; }
+.welcome h2 { font-size: 28px; font-weight: 800; margin: 8px 0; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* ═══════════ 가을 테마 추가 스타일 ═══════════ */
+.top h1, .sec-title h2, .hero h2, .welcome h2, .sheet h2, .card h2 { font-family: var(--title); font-weight: 400; letter-spacing: -.2px; }
+.top h1 { font-size: 26px; }
+.sec-title h2 { font-size: 21px; }
+.icon-btn { background: var(--card); padding: 7px; box-shadow: 0 2px 0 var(--line); }
+.icon-btn svg { width: 100%; height: 100%; }
+.card { box-shadow: 0 2px 0 var(--line); }
+.btn { box-shadow: 0 3px 0 #c98a22; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c98a22; }
+.btn.ghost { box-shadow: none; }
+
+/* 첫 화면: 추수하는 농부 그림 + 위에 겹친 입력 카드 */
+.welcome { position: relative; margin: -4px -16px 0; padding: 0; text-align: center; }
+.welcome img { width: 100%; height: 62vh; max-height: 560px; object-fit: cover; object-position: center 85%; }
+.welcome-text { position: absolute; top: 12%; left: 0; right: 0; }
+.welcome h2 { font-size: 38px; margin: 0 0 6px; color: #3b2a1e; }
+.welcome-text p { margin: 0; color: #6b4a2e; font-weight: 500; }
+.lift { position: relative; margin-top: -70px; }
+
+/* 홈 히어로: 해 지는 가을 언덕 그림 */
+.hero {
+  display: block; position: relative; min-height: 210px; padding: 22px 20px;
+  background: url(../img/home.jpg) center 30% / cover; color: #3b2a1e; overflow: hidden;
+}
+.hero h2 { font-size: 27px; line-height: 1.2; margin-bottom: 8px; max-width: 70%; }
+.hero p { display: inline-block; background: rgba(255, 248, 235, .85); padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.hero .birds { position: absolute; right: 24%; top: 18px; width: 70px; }
+
+/* 사진 띠 (일정·일기·피드 머리) */
+.banner {
+  position: relative; height: 120px; border-radius: var(--radius); margin-bottom: 14px;
+  background: center / cover; display: flex; align-items: flex-end; justify-content: space-between; padding: 12px; gap: 8px;
+}
+.banner.tall { height: 170px; }
+.pill { background: rgba(255, 248, 235, .92); color: #3b2a1e; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px; border: 0; }
+.btnpill { cursor: pointer; color: #c0562a; min-height: 36px; }
+.banner .btn { margin: 0 auto; }
+
+/* 견적서 위 벼 이삭 띠 */
+.quote-card { overflow: hidden; padding-top: 0; }
+.wheat-strip { height: 74px; margin: 0 -16px 14px; background: url(../img/wheat.jpg) center 35% / cover; }
+
+/* 성장 링: 안에서 벼가 바람에 살랑살랑 */
+.ring { position: relative; background: conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--line) 0); }
+.ring > span { background: var(--card); overflow: hidden; }
+.ring > span svg { width: 88%; height: 88%; margin-top: 8%; }
+.ring > em { position: absolute; right: -2px; bottom: -2px; font-style: normal; font-size: 20px; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--card); display: grid; place-items: center; box-shadow: 0 0 0 3px var(--bg); }
+.ring.sm { width: 66px; height: 66px; }
+.ring.sm > span { width: 54px; height: 54px; }
+.ring.sm > em { width: 24px; height: 24px; font-size: 13px; }
+.ring.lg { width: 168px; height: 168px; }
+.ring.lg > span { width: 144px; height: 144px; }
+.ring.lg > em { width: 46px; height: 46px; font-size: 26px; }
+.sway { transform-origin: 50% 86%; animation: sway 3.2s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* 할 일 아이콘 */
+.todo li i { background: var(--bg) !important; padding: 4px; }
+.todo li i svg { width: 100%; height: 100%; }
+.todo li.warn { box-shadow: inset 4px 0 0 #77729a; }
+.todo li.good { box-shadow: inset 4px 0 0 #d9692a; }
+.todo li.task { box-shadow: inset 4px 0 0 #e9a93b; }
+
+/* 빈 화면 허수아비, 피드 그림 */
+.empty .scarecrow { width: 130px; height: 130px; margin: 0 auto 6px; display: block; }
+.post .emoji-pic { background: linear-gradient(#f6dcb0, #f0c27a); }
+.post .emoji-pic svg { width: 55%; height: 90%; }
+.avatar { background: #d9692a; color: #fff8eb; }
+
+/* 하단 탭: 손그림 아이콘 */
+.tabs { background: var(--card); border-top: 1px solid var(--line); }
+.tabs button span { width: 30px; height: 30px; display: block; filter: grayscale(1) sepia(.3); opacity: .55; }
+.tabs button span svg { width: 100%; height: 100%; }
+.tabs button[aria-current="page"] { background: var(--band); color: var(--ink); }
+
+.day[aria-pressed="true"] { background: var(--accent); }
+.chip[aria-pressed="true"] { box-shadow: 0 2px 0 #c98a22; }
+
+.mycrop { background: none; color: inherit; padding: 0; }
+.legend i { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; margin: 0 2px 0 6px; }
+.legend i svg { width: 100%; height: 100%; }
