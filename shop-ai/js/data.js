@@ -73,7 +73,8 @@ export const PRODUCTS = [
   { id: 'm14', mall: 'musinsa', cat: 'bottom', shape: 'jeans', color: '#22324a', brand: 'DENIM WORKS', name: '슬림 테이퍼드 생지 데님', price: 79000, sale: 63200, fit: 'slim', styles: ['modern', 'classic'], sizes: PANTS, rating: 4.3, reviews: 2210, returnRate: 14, q: '슬림 데님', url: '' },
 
   // ── 이케아 · 가구 (치수 w=가로, d=깊이, h=높이 cm) ──
-  { id: 'i1', mall: 'ikea', cat: 'sofa', shape: 'sofa', color: '#b9b2a6', brand: 'IKEA', name: '패브릭 3인용 소파 베이지', price: 699000, fit: null, styles: ['natural', 'minimal', 'casual'], dims: { w: 228, d: 95, h: 83 }, rating: 4.6, reviews: 1820, returnRate: 5, q: '3인용 소파', url: '' },
+  // ✅ 실제 링크 (가격·치수·후기는 아직 예시 값 — 실제 값으로 교체 필요)
+  { id: 'i1', mall: 'ikea', cat: 'sofa', shape: 'sofa', color: '#ece8df', brand: 'IKEA', name: 'LILLESÄTER 4인용 소파 AXVALL 오프화이트', price: 699000, fit: null, styles: ['natural', 'minimal', 'casual'], dims: { w: 228, d: 95, h: 83 }, rating: 4.6, reviews: 1820, returnRate: 5, q: 'LILLESÄTER', url: 'https://www.ikea.com/kr/ko/p/lillesaeter-4-seat-sofa-axvall-off-white-s69614266/' },
   { id: 'i2', mall: 'ikea', cat: 'sofa', shape: 'sofa', color: '#56606b', brand: 'IKEA', name: '컴팩트 2인용 소파 다크그레이', price: 299000, fit: null, styles: ['modern', 'minimal'], dims: { w: 160, d: 82, h: 80 }, rating: 4.4, reviews: 960, returnRate: 4, q: '2인용 소파', url: '' },
   { id: 'i3', mall: 'ikea', cat: 'bed', shape: 'bed', color: '#e9e2d3', brand: 'IKEA', name: '원목 퀸 침대 프레임', price: 349000, fit: null, styles: ['natural', 'minimal'], dims: { w: 160, d: 209, h: 90 }, rating: 4.7, reviews: 2410, returnRate: 3, q: '퀸 침대 프레임', url: '' },
   { id: 'i4', mall: 'ikea', cat: 'bed', shape: 'bed', color: '#f2f2f2', brand: 'IKEA', name: '수납형 싱글 침대 화이트', price: 259000, fit: null, styles: ['minimal', 'modern'], dims: { w: 97, d: 206, h: 66 }, rating: 4.5, reviews: 1330, returnRate: 4, q: '수납 싱글 침대', url: '' },
