@@ -4,18 +4,25 @@
 export const ROWS = 'ABCDEFGHIJKLM'.split('');
 export const COLS = 24;
 export const BLOCK = [7, 18];      // 가운데 블록의 첫 번호와 끝 번호
-export const TOTAL = 290;          // 알려진 총 좌석 수
+// 예매 화면의 좌석표 그대로: 앞 세 열만 양옆이 짧다. 합계 290석
+const SPAN = { A: [6, 19], B: [5, 20], C: [3, 22] };
+export const span = (r) => SPAN[ROWS[r]] || [1, COLS];
+export const SEATS = ROWS.flatMap((_, r) => {
+  const [a, b] = span(r);
+  return Array.from({ length: b - a + 1 }, (_, i) => ({ r, c: a + i, id: ROWS[r] + (a + i) }));
+});
 export const EYE = 1.15;           // 앉은 눈높이
 
 // known: 후기·비교표에 반복해서 나오는 값 / 나머지는 추정값이라 앱에서 조절 가능
+// first, pitch, rise, sag는 관람객 사진으로 맞췄다는 공개 시뮬레이션 값, base는 거기 나온 A열 각도(33°)에서 계산
 export const DIMS = [
   { id: 'w',     name: '스크린 폭',              v: 20.5, min: 16,  max: 24,  step: 0.1, known: true },
   { id: 'h',     name: '스크린 높이',            v: 11.7, min: 8,   max: 14,  step: 0.1, known: true },
-  { id: 'base',  name: '바닥에서 스크린 아래까지', v: 0.5,  min: 0,   max: 3,   step: 0.1 },
-  { id: 'sag',   name: '스크린이 휜 깊이',        v: 0.8,  min: 0,   max: 3,   step: 0.1 },
-  { id: 'first', name: '스크린에서 A열까지',      v: 6.6,  min: 3,   max: 12,  step: 0.1 },
-  { id: 'pitch', name: '앞뒤 열 간격',            v: 1.2,  min: 0.9, max: 1.6, step: 0.05 },
-  { id: 'rise',  name: '한 열마다 높아지는 단차',  v: 0.42, min: 0.1, max: 0.8, step: 0.02 },
+  { id: 'base',  name: '바닥에서 스크린 아래까지', v: 0.2,  min: 0,   max: 3,   step: 0.1 },
+  { id: 'sag',   name: '스크린이 휜 깊이',        v: 0.9,  min: 0,   max: 3,   step: 0.1 },
+  { id: 'first', name: '스크린 가운데에서 A열까지', v: 7.5,  min: 3,   max: 12,  step: 0.1 },
+  { id: 'pitch', name: '앞뒤 열 간격',            v: 1.36, min: 0.9, max: 1.8, step: 0.02 },
+  { id: 'rise',  name: '한 열마다 높아지는 단차',  v: 0.38, min: 0.1, max: 0.8, step: 0.02 },
   { id: 'seat',  name: '좌석 한 칸 폭',           v: 0.72, min: 0.5, max: 0.9, step: 0.01 },
   { id: 'aisle', name: '통로 폭',                v: 1.1,  min: 0,   max: 2,   step: 0.1 },
 ];

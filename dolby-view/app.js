@@ -1,18 +1,27 @@
-import { ROWS, COLS, BLOCK, TOTAL, DIMS, defaults, seatId, parseSeat, metrics, describe } from './geometry.js';
+import { ROWS, COLS, BLOCK, SEATS, DIMS, span, defaults, seatId, parseSeat, metrics, describe } from './geometry.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'dolby-view-v1';
 
 // ── 저장: 설정·메모는 localStorage, 사진은 IndexedDB ──
 const state = {
-  seat: 'H12', other: null, heat: 'wide', ratio: '1.85', fov: 90,
+  v: 2, seat: 'H12', other: null, heat: 'wide', ratio: '1.85', fov: 90,
   heads: true, lights: false, subtitle: true,
-  dims: defaults(), missing: [], favs: [], notes: {},
+  dims: defaults(), favs: [], notes: {},
 };
 try {
   const old = JSON.parse(localStorage.getItem(KEY) || '{}');
-  Object.assign(state, old, { dims: { ...state.dims, ...old.dims } });
+  if (old.v !== 2) {   // 첫 버전 기본 치수는 새 값으로 바꾸고, 직접 고친 치수만 남긴다
+    const v1 = { w: 20.5, h: 11.7, base: 0.5, sag: 0.8, first: 6.6, pitch: 1.2, rise: 0.42, seat: 0.72, aisle: 1.1 };
+    for (const k in old.dims) if (old.dims[k] === v1[k]) delete old.dims[k];
+    delete old.missing;
+  }
+  Object.assign(state, old, { v: 2, dims: { ...state.dims, ...old.dims } });
 } catch { /* 저장된 값이 없거나 막혀 있으면 기본값 */ }
+const real = (id) => SEATS.some((s) => s.id === id);
+if (!real(state.seat)) state.seat = 'H12';
+if (!real(state.other)) state.other = null;
+state.favs = state.favs.filter(real);
 let saved = true;
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(state)); saved = true; } catch { saved = false; }
@@ -34,7 +43,6 @@ const photos = async (mode, run) => {
 // ── 3D ──
 let theater = null;
 const look = { yaw: 0, pitch: 0 };
-const gone = () => new Set(state.missing);
 let queued = false, dirty = true;
 function draw(rebuild) {
   dirty ||= !!rebuild;
@@ -42,7 +50,7 @@ function draw(rebuild) {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    if (dirty) { theater.build({ ...state, missing: gone() }); dirty = false; }
+    if (dirty) { theater.build(state); dirty = false; }
     const views = [parseSeat(state.seat)];
     if (state.other) views.push(parseSeat(state.other));
     theater.render(views, look, state.fov);
@@ -64,8 +72,7 @@ const mix = (t) => {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`;
 };
 function drawMap() {
-  const miss = gone(), all = [];
-  ROWS.forEach((_, r) => { for (let c = 1; c <= COLS; c++) all.push({ r, c, id: seatId(r, c), v: metrics(state.dims, r, c)[state.heat] }); });
+  const all = SEATS.map((s) => ({ ...s, v: metrics(state.dims, s.r, s.c)[state.heat] }));
   const vs = all.map((s) => s.v), lo = Math.min(...vs), hi = Math.max(...vs);
   const mid = (cx(1) + cx(COLS) + U) / 2;
   let h = `<path d="M${cx(1)} 17Q${mid} 5 ${cx(COLS) + U} 17" fill="none" stroke="#f3f1ed" stroke-width="3"/>
@@ -73,23 +80,18 @@ function drawMap() {
   ROWS.forEach((n, r) => { h += `<text x="4" y="${TOP + r * RH + 16}">${n}</text>`; });
   for (const s of all) {
     const x = cx(s.c), y = TOP + s.r * RH, on = s.id === state.seat, cmp = s.id === state.other;
-    if (miss.has(s.id)) {
-      if ($('editOn').checked) h += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${U - 3}" height="${RH - 6}" rx="3" fill="none" stroke="#6b6c78" stroke-dasharray="2 2"/>`;
-      continue;
-    }
     h += `<rect x="${x + 1}" y="${y + 1}" width="${U - 2}" height="${RH - 5}" rx="3" fill="${on ? '#ff6a4d' : cmp ? '#f3f1ed' : mix((s.v - lo) / (hi - lo || 1))}"/>`;
     if (state.favs.includes(s.id)) h += `<circle cx="${x + U / 2}" cy="${y + 11}" r="2.6" fill="${on || cmp ? '#0c0c0f' : '#ff6a4d'}"/>`;
   }
   $('map').innerHTML = h;
-  $('mapHint').textContent = $('editOn').checked ? '없는 자리를 눌러 빼세요. 다시 누르면 되살아나요.' : `${HINT[state.heat]} 옆으로 문지르면 시야가 바로 바뀝니다.`;
-  $('count').textContent = `지금 ${all.length - miss.size}석, 실제 ${TOTAL}석`;
+  $('mapHint').textContent = `${HINT[state.heat]} 옆으로 문지르면 시야가 바로 바뀝니다.`;
 }
 function hit(e) {
   const b = $('map').getBoundingClientRect(), k = MW / b.width;
   const x = (e.clientX - b.left) * k, r = Math.floor(((e.clientY - b.top) * k - TOP) / RH);
   if (r < 0 || r >= ROWS.length) return null;
-  let best = 1;
-  for (let c = 2; c <= COLS; c++) if (Math.abs(cx(c) + U / 2 - x) < Math.abs(cx(best) + U / 2 - x)) best = c;
+  let [best, end] = span(r);
+  for (let c = best + 1; c <= end; c++) if (Math.abs(cx(c) + U / 2 - x) < Math.abs(cx(best) + U / 2 - x)) best = c;
   return seatId(r, best);
 }
 
@@ -143,35 +145,25 @@ function refresh() {
   drawMap(); draw(); save();
 }
 function pick(id) {
-  if (!id || id === state.seat || state.missing.includes(id)) return;
+  if (!id || id === state.seat) return;
   state.seat = id; refresh(); loadPhoto();
 }
-// 빠진 좌석은 건너뛰면서 이동
+// 앞 세 열은 짧으므로, 없는 번호로 가면 그 열의 끝자리로 옮긴다
 function move(dr, dc) {
-  let { r, c } = parseSeat(state.seat);
-  for (;;) {
-    r += dr; c += dc;
-    if (r < 0 || r >= ROWS.length || c < 1 || c > COLS) return;
-    if (!state.missing.includes(seatId(r, c))) return pick(seatId(r, c));
-  }
-}
-function toggleSeat(id) {
-  if (!id) return;
-  const i = state.missing.indexOf(id);
-  if (i >= 0) state.missing.splice(i, 1);
-  else if (id !== state.seat && id !== state.other) { state.missing.push(id); state.favs = state.favs.filter((s) => s !== id); }
-  else { $('mapHint').textContent = '보고 있는 자리예요. 다른 자리를 고른 뒤 빼 주세요.'; return; }
-  refresh(); draw(true);
+  const s = parseSeat(state.seat), r = s.r + dr;
+  if (r < 0 || r >= ROWS.length) return;
+  const [a, b] = span(r);
+  pick(seatId(r, Math.max(a, Math.min(b, s.c + dc))));
 }
 
 // ── 조작 ──
 {
   const map = $('map');
   let down = false;
-  map.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !$('editOn').checked) { down = true; pick(hit(e)); } else down = e.pointerType !== 'mouse'; });
-  map.addEventListener('pointermove', (e) => { if (down && !$('editOn').checked) pick(hit(e)); });
+  map.addEventListener('pointerdown', (e) => { down = true; if (e.pointerType === 'mouse') pick(hit(e)); });
+  map.addEventListener('pointermove', (e) => { if (down) pick(hit(e)); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { down = false; });
-  map.addEventListener('click', (e) => ($('editOn').checked ? toggleSeat : pick)(hit(e)));
+  map.addEventListener('click', (e) => pick(hit(e)));
 
   const cv = $('view');
   let from = null;
@@ -232,8 +224,6 @@ $('delPhoto').onclick = async () => {
   try { await photos('readwrite', (s) => s.delete(state.seat)); $('noteHint').textContent = '사진을 지웠어요.'; } catch { $('noteHint').textContent = '사진을 지우지 못했어요.'; }
   loadPhoto();
 };
-$('editOn').onchange = drawMap;
-$('resetSeats').onclick = () => { state.missing = []; refresh(); draw(true); };
 
 function drawDims() {
   $('dims').innerHTML = DIMS.map((d) => `<label for="d-${d.id}"><span>${d.name}${d.known ? '' : ' (추정)'}</span><output id="o-${d.id}">${state.dims[d.id]}m</output></label>

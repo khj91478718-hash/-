@@ -1,6 +1,6 @@
 // 상영관 3D 장면
 import * as THREE from './vendor/three.module.min.js';
-import { ROWS, COLS, EYE, seatPos, seatId } from './geometry.js';
+import { ROWS, SEATS, EYE, seatPos } from './geometry.js';
 
 const RATIOS = { 1.85: 1.85, 2.39: 2.39 };
 
@@ -74,7 +74,7 @@ export class Theater {
     this.scene.add(this.room, this.hemi, this.glow);
   }
 
-  // o: { dims, missing:Set, ratio, subtitle, heads, lights }
+  // o: { dims, ratio, subtitle, heads, lights }
   build(o) {
     this.dims = o.dims;
     this.room.traverse((m) => {
@@ -128,8 +128,7 @@ export class Theater {
     });
 
     // 좌석과 앞사람
-    const seats = [];
-    ROWS.forEach((_, r) => { for (let c = 1; c <= COLS; c++) if (!o.missing.has(seatId(r, c))) seats.push(seatPos(d, r, c)); });
+    const seats = SEATS.map((s) => seatPos(d, s.r, s.c));
     const put = (geo, mat, place) => {
       const im = new THREE.InstancedMesh(geo, mat, seats.length);
       const m = new THREE.Matrix4();
