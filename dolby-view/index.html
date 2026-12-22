@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>남돌비 좌석 시야</title>
+<meta name="claude:search" content="남양주 현대아울렛 메가박스 돌비시네마의 좌석을 고르면 그 자리에서 스크린이 어떻게 보이는지 3D로 보여주는 비공식 도구. 좌석표를 누르거나 문질러 자리를 바꾸고, 두 자리를 비교하고, 메모와 직접 찍은 사진을 남긴다. 어두운 상영관 화면과 좌석표로 구성. 영화관 좌석 시야 시뮬레이터, 명당 찾기.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="남양주 돌비시네마 좌석별 시야 미리 보기 (비공식)">
+<meta name="theme-color" content="#0c0c0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="남돌비 시야">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="선택한 좌석에서 본 시야">
+    <canvas id="view"></canvas>
+    <img id="photo" alt="직접 찍은 시야 사진" hidden>
+    <p id="tagA" class="tag"></p>
+    <p id="tagB" class="tag" hidden></p>
+    <button id="recenter" hidden>화면 중앙 보기</button>
+    <p id="fail" hidden>이 브라우저에서는 3D 화면을 열 수 없어요. 좌석표와 수치는 그대로 쓸 수 있습니다.</p>
+  </section>
+
+  <div id="panel">
+    <header>
+      <div>
+        <h1 id="seat" aria-live="polite">H12</h1>
+        <p id="verdict"></p>
+      </div>
+      <div id="pad" role="group" aria-label="한 칸씩 옮기기">
+        <button data-move="-1,0" aria-label="앞 열로">앞</button>
+        <button data-move="0,-1" aria-label="왼쪽 자리로">왼쪽</button>
+        <button data-move="0,1" aria-label="오른쪽 자리로">오른쪽</button>
+        <button data-move="1,0" aria-label="뒤 열로">뒤</button>
+      </div>
+    </header>
+
+    <div class="row">
+      <button id="compare" aria-pressed="false">이 자리와 비교</button>
+      <button id="fav" aria-pressed="false">찜하기</button>
+      <button id="showPhoto" aria-pressed="false" hidden>내 사진 보기</button>
+    </div>
+
+    <section>
+      <div class="seg" id="heat" role="group" aria-label="좌석표 색 기준">
+        <button data-heat="wide">화면 크기</button>
+        <button data-heat="top">올려보는 정도</button>
+        <button data-heat="skew">비스듬한 정도</button>
+      </div>
+      <svg id="map" role="img" aria-label="좌석표. 눌러서 자리를 고릅니다"></svg>
+      <p class="hint" id="mapHint"></p>
+    </section>
+
+    <section>
+      <dl id="nums"></dl>
+      <p class="hint">추정 치수로 계산한 값이에요. 자리끼리 비교하는 용도로 보세요.</p>
+    </section>
+
+    <section>
+      <h2>후기에서 많이 꼽는 자리</h2>
+      <div class="row" id="picks"></div>
+      <p class="hint">온라인 후기 요약이에요. H·I열은 편안함, F·G열은 몰입감으로 자주 추천됩니다.</p>
+    </section>
+
+    <section id="favs" hidden>
+      <h2>찜한 자리</h2>
+      <div class="row" id="favList"></div>
+    </section>
+
+    <section>
+      <h2>화면 설정</h2>
+      <div class="seg" id="ratio" role="group" aria-label="영화 화면비">
+        <button data-ratio="1.85">1.85:1</button><button data-ratio="2.39">2.39:1</button>
+      </div>
+      <div class="seg" id="fov" role="group" aria-label="보이는 범위">
+        <button data-fov="60">집중해서</button><button data-fov="90">보통</button><button data-fov="110">넓게</button>
+      </div>
+      <label class="check"><input type="checkbox" id="heads"> 앞자리에 사람 앉히기</label>
+      <label class="check"><input type="checkbox" id="lights"> 상영관 조명 켜기</label>
+      <label class="check"><input type="checkbox" id="subtitle"> 자막 표시</label>
+    </section>
+
+    <section>
+      <h2 id="noteTitle">내 기록</h2>
+      <label for="note">메모</label>
+      <textarea id="note" rows="3" placeholder="목이 편했는지, 자막이 가렸는지"></textarea>
+      <div class="row">
+        <label class="btn" for="file">시야 사진 넣기</label><input type="file" id="file" accept="image/*">
+        <button id="delPhoto" hidden>사진 지우기</button>
+      </div>
+      <p class="hint" id="noteHint">메모와 사진은 이 기기에만 저장돼요.</p>
+    </section>
+
+    <details id="edit">
+      <summary>좌석표를 실제와 맞추기</summary>
+      <p>가장 넓은 열 기준으로 모든 열을 24석으로 그려 두었어요. 실제로는 290석이라 22석이 없는데, 어느 자리인지는 확인하지 못했습니다. 예매 화면을 보면서 없는 자리를 눌러 빼 주세요.</p>
+      <label class="check"><input type="checkbox" id="editOn"> 좌석 빼기·되살리기</label>
+      <p id="count"></p>
+      <button id="resetSeats">좌석표 처음으로</button>
+    </details>
+
+    <details>
+      <summary>상영관 치수 맞추기</summary>
+      <p>스크린 폭과 높이는 온라인에 알려진 값이고 공식 발표는 아니에요. 나머지는 추정값입니다. 실제로 앉아 본 자리와 다르게 보이면 조절하세요.</p>
+      <div id="dims"></div>
+      <button id="resetDims">치수 처음으로</button>
+    </details>
+
+    <footer>메가박스, 돌비와 관련 없는 개인용 비공식 도구입니다.</footer>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
