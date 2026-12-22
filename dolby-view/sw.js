@@ -1,7 +1,7 @@
 // 앱 파일을 저장해 두고 인터넷이 없어도 열리게 한다. 파일을 고치면 VERSION을 올린다.
-const VERSION = 'dolby-view-v2';
+const VERSION = 'dolby-view-v3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'geometry.js', 'theater.js', 'manifest.webmanifest',
-  'vendor/three.module.min.js', 'vendor/three.core.min.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'vendor/three.module.min.js', 'vendor/three.core.min.js', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

@@ -245,4 +245,8 @@ import('./theater.js').then(({ Theater }) => {
   document.fonts?.load('600 40px "IBM Plex Sans KR"', '자막').then(() => draw(true)).catch(() => {});
 }).catch((err) => { console.error(err); $('fail').hidden = false; });
 
+// 설치 안내: 이미 앱으로 열었거나 다른 페이지 안에 들어 있으면 숨긴다
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+$('install').hidden = installed || window.top !== window || !isSecureContext;
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
